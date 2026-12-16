@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+enum Role {
+  VIEWER
+  MEMBER
+  ADMIN
+}
+enum Status {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+model User {
+  id       String   @id @default(uuid())
+  email    String   @unique
+  password String
+  members  Member[]
+}
+model Workspace {
+  id      String     @id @default(uuid())
+  name    String
+  members Member[]
+  issues  Issue[]
+  sprints Sprint[]
+  logs    AuditLog[]
+}
+model Member {
+  workspaceId String
+  userId      String
+  role        Role
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+  user        User      @relation(fields: [userId], references: [id])
+  @@id([workspaceId, userId])
+  @@index([userId])
+}
+model Sprint {
+  id          String    @id @default(uuid())
+  workspaceId String
+  name        String
+  startsAt    DateTime
+  endsAt      DateTime
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+  issues      Issue[]
+}
+model Issue {
+  id             String    @id @default(uuid())
+  workspaceId    String
+  sprintId       String?
+  creatorId      String
+  title          String
+  status         Status    @default(TODO)
+  version        Int       @default(1)
+  idempotencyKey String
+  updatedAt      DateTime  @updatedAt
+  workspace      Workspace @relation(fields: [workspaceId], references: [id])
+  sprint         Sprint?   @relation(fields: [sprintId], references: [id])
+  @@unique([workspaceId, creatorId, idempotencyKey])
+  @@index([workspaceId, status, updatedAt])
+}
+model AuditLog {
+  id          String    @id @default(uuid())
+  workspaceId String
+  actorId     String
+  action      String
+  targetId    String
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+}

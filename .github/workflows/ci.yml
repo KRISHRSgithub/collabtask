@@ -1,0 +1,17 @@
+name: CI
+on: [pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres: { image: "postgres:16", env: { POSTGRES_PASSWORD: ci }, ports: ["5432:5432"], options: "--health-cmd pg_isready --health-interval 5s" }
+      redis: { image: "redis:7", ports: ["6379:6379"] }
+    env: { DATABASE_URL: "postgresql://postgres:ci@localhost:5432/postgres", REDIS_URL: "redis://localhost:6379", ACCESS_SECRET: ci-a, REFRESH_SECRET: ci-r }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install && npx prisma db push && npm run lint && npm test
+        working-directory: server
+      - run: npm install && npm run build
+        working-directory: web

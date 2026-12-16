@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_PASSWORD: "${DB_PASSWORD}", POSTGRES_DB: collabtask }
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres"], interval: 3s, retries: 20 }
+  redis: { image: redis:7-alpine }
+  api:
+    build: ./server
+    environment:
+      DATABASE_URL: postgresql://postgres:${DB_PASSWORD}@db:5432/collabtask
+      REDIS_URL: redis://redis:6379
+      ACCESS_SECRET: ${ACCESS_SECRET}
+      REFRESH_SECRET: ${REFRESH_SECRET}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_started } }
+  web:
+    build: ./web
+    ports: ["8080:80"]
+    depends_on: [api]
+volumes: { pg: {} }

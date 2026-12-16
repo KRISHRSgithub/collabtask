@@ -1,0 +1,4 @@
+{ "name": "api", "type": "module",
+  "scripts": { "dev": "tsx watch src/index.ts", "start": "tsx src/index.ts", "test": "tsx --test test/api.test.ts", "lint": "eslint src test && tsc --noEmit" },
+  "dependencies": { "@prisma/client": "^6", "prisma": "^6", "express": "^5", "zod": "^3", "jsonwebtoken": "^9", "bcryptjs": "^2", "ioredis": "^5", "cookie-parser": "^1", "tsx": "^4" },
+  "devDependencies": { "typescript": "^5", "eslint": "^9", "@eslint/js": "^9", "typescript-eslint": "^8", "@types/node": "^22", "@types/express": "^5", "@types/jsonwebtoken": "^9", "@types/bcryptjs": "^2", "@types/cookie-parser": "^1" } }
